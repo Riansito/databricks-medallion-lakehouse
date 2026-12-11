@@ -299,3 +299,5 @@ Este projeto implementa rigorosos padrões de engenharia de software para garant
 
 **Rian Freires Da Costa Silva**
 
+<img width="1917" height="898" alt="Captura de tela 2026-12-11 143501" src="https://github.com/user-attachments/assets/36185e05-ac4d-48ec-b680-36e21165cd02" />
+
