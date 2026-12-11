@@ -313,4 +313,6 @@ Este projeto implementa rigorosos padrões de engenharia de software para garant
 # 👨‍💻 Autor
 
 **Rian Freires Da Costa Silva**
+visao executiva <img width="1917" height="911" alt="Captura de tela 2026-12-11 151628" src="https://github.com/user-attachments/assets/b7aa1946-2fe7-4790-9bec-9c8d3920ac45" />
+clientes mapas e produtos <img width="1917" height="862" alt="Captura de tela 2026-12-11 151608" src="https://github.com/user-attachments/assets/2c058932-9b3e-474f-953b-0e7e96756722" />
 
