@@ -77,7 +77,7 @@ Entre os principais objetivos estão:
               sales_api.gold (vw_sales_details)
                           │
                           ▼
-              Consumo BI / IA (Genie Agents)
+              Consumo Analítico (Dashboards & Genie Agents)
 
 ```
 ## Ilustração da Arquitetura
@@ -244,11 +244,13 @@ O pipeline completo é gerenciado por um Job no **Databricks Workflows** com 3 t
 
 ---
 
-# 🤖 Consumo Analítico e IA (Databricks Genie Agents)
+# 📊 Consumo Analítico: IA e Dashboards (Databricks)
 
-Na etapa final do pipeline, a camada Gold (`sales_api.gold.vw_sales_details`) serve como base governada para o consumo analítico com **Inteligência Artificial** através do **Databricks Genie Agents**.
+Na etapa final do pipeline, a camada Gold (`sales_api.gold.vw_sales_details`) serve como fonte única e governada no Unity Catalog para duas frentes complementares de consumo: **Inteligência Artificial conversacional** e **Dashboards interativos**.
 
-Com o agente conversacional conectado ao modelo de dados no Unity Catalog, usuários de negócio podem explorar os indicadores de vendas, clientes e produtos utilizando **linguagem natural** (Text-to-SQL), sem depender de consultas SQL manuais:
+## 🤖 1. Inteligência Artificial (Databricks Genie Agents)
+
+Com o agente conversacional conectado à camada Gold, usuários de negócio podem explorar os indicadores de vendas, clientes e produtos utilizando **linguagem natural** (Text-to-SQL), sem depender de consultas SQL manuais:
 
 * **Perguntas em linguagem natural:** O usuário envia perguntas diretamente no chat (por exemplo, *"What is the average product rating by brand?"*).
 * **Geração automática de SQL (`Show code`):** A IA interpreta a intenção, traduz a pergunta para uma consulta SQL otimizada sobre a camada Gold e executa a agregação no Lakehouse.
@@ -256,6 +258,20 @@ Com o agente conversacional conectado ao modelo de dados no Unity Catalog, usuá
 * **Visualização interativa:** Junto à resposta, o Genie gera gráficos dinâmicos para facilitar a análise exploratória e a tomada de decisão.
 
 <img width="1917" height="898" alt="Captura de tela 2026-12-11 143501" src="https://github.com/user-attachments/assets/36185e05-ac4d-48ec-b680-36e21165cd02" />
+
+## 📈 2. Dashboard Analítico (Databricks AI/BI Dashboards)
+
+Além do consumo via agente de IA, os dados consolidados em `sales_api.gold.vw_sales_details` alimentam um **AI/BI Dashboard** estruturado em duas páginas para acompanhamento contínuo dos resultados:
+
+### Visão Executiva
+Página voltada ao acompanhamento gerencial das vendas, reunindo os principais indicadores de desempenho e consolidados financeiros da operação.
+
+<img width="1917" height="911" alt="Captura de tela 2026-12-11 151628" src="https://github.com/user-attachments/assets/b7aa1946-2fe7-4790-9bec-9c8d3920ac45" />
+
+### Clientes, Mapas e Produtos
+Página focada na análise detalhada do perfil demográfico dos clientes, distribuição geográfica em mapas e desempenho por produtos, categorias e marcas.
+
+<img width="1917" height="862" alt="Captura de tela 2026-12-11 151608" src="https://github.com/user-attachments/assets/2c058932-9b3e-474f-953b-0e7e96756722" />
 
 ---
 
@@ -313,6 +329,4 @@ Este projeto implementa rigorosos padrões de engenharia de software para garant
 # 👨‍💻 Autor
 
 **Rian Freires Da Costa Silva**
-visao executiva <img width="1917" height="911" alt="Captura de tela 2026-12-11 151628" src="https://github.com/user-attachments/assets/b7aa1946-2fe7-4790-9bec-9c8d3920ac45" />
-clientes mapas e produtos <img width="1917" height="862" alt="Captura de tela 2026-12-11 151608" src="https://github.com/user-attachments/assets/2c058932-9b3e-474f-953b-0e7e96756722" />
 
