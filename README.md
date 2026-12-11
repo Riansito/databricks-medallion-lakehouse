@@ -77,7 +77,7 @@ Entre os principais objetivos estão:
               sales_api.gold (vw_sales_details)
                           │
                           ▼
-              Consumo BI / Analytics
+              Consumo BI / IA (Genie Agents)
 
 ```
 ## Ilustração da Arquitetura
@@ -244,6 +244,21 @@ O pipeline completo é gerenciado por um Job no **Databricks Workflows** com 3 t
 
 ---
 
+# 🤖 Consumo Analítico e IA (Databricks Genie Agents)
+
+Na etapa final do pipeline, a camada Gold (`sales_api.gold.vw_sales_details`) serve como base governada para o consumo analítico com **Inteligência Artificial** através do **Databricks Genie Agents**.
+
+Com o agente conversacional conectado ao modelo de dados no Unity Catalog, usuários de negócio podem explorar os indicadores de vendas, clientes e produtos utilizando **linguagem natural** (Text-to-SQL), sem depender de consultas SQL manuais:
+
+* **Perguntas em linguagem natural:** O usuário envia perguntas diretamente no chat (por exemplo, *"What is the average product rating by brand?"*).
+* **Geração automática de SQL (`Show code`):** A IA interpreta a intenção, traduz a pergunta para uma consulta SQL otimizada sobre a camada Gold e executa a agregação no Lakehouse.
+* **Resumo automatizado de insights:** O agente entrega uma síntese textual clara dos resultados (no exemplo abaixo, destacando a variação de avaliações médias entre **2.53** e **4.91**, com *Generic Motors*, *Puma* e *Knoll* no topo).
+* **Visualização interativa:** Junto à resposta, o Genie gera gráficos dinâmicos para facilitar a análise exploratória e a tomada de decisão.
+
+<img width="1917" height="898" alt="Captura de tela 2026-12-11 143501" src="https://github.com/user-attachments/assets/36185e05-ac4d-48ec-b680-36e21165cd02" />
+
+---
+
 # ▶ Como executar
 
 ## 1. Configurar o Catálogo e Schemas no Databricks
@@ -298,6 +313,4 @@ Este projeto implementa rigorosos padrões de engenharia de software para garant
 # 👨‍💻 Autor
 
 **Rian Freires Da Costa Silva**
-
-<img width="1917" height="898" alt="Captura de tela 2026-12-11 143501" src="https://github.com/user-attachments/assets/36185e05-ac4d-48ec-b680-36e21165cd02" />
 
