@@ -1,0 +1,35 @@
+# Declarative Automation Bundle configuration for pipeline_databricks_lakehouse.
+# Docs: https://docs.databricks.com/dev-tools/bundles/index.html
+
+bundle:
+  name: pipeline_databricks_lakehouse
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: "Catalogo Unity Catalog utilizado pelo lakehouse"
+    default: sales_api
+  silver_schema:
+    description: "Schema da camada Silver (DLT)"
+    default: silver
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-7a6bf742-7dd8.cloud.databricks.com
+    variables:
+      catalog: sales_api
+      silver_schema: silver
+
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-7a6bf742-7dd8.cloud.databricks.com
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: sales_api
+      silver_schema: silver

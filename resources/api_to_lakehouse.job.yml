@@ -1,0 +1,26 @@
+resources:
+  jobs:
+    api_to_lakehouse:
+      name: "API_to_LakeHouse"
+      performance_target: STANDARD
+      max_concurrent_runs: 1
+      tags:
+        aidevkit_project: ai-dev-kit
+      tasks:
+        - task_key: api_to_bronze
+          notebook_task:
+            notebook_path: ../src/bronze/ingest_api_bronze.py
+            source: WORKSPACE
+
+        - task_key: bronze_to_silver
+          depends_on:
+            - task_key: api_to_bronze
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.bronze_to_silver.id}
+
+        - task_key: silver_to_gold
+          depends_on:
+            - task_key: bronze_to_silver
+          notebook_task:
+            notebook_path: ../src/gold/01_gold_vw_sales_details.py
+            source: WORKSPACE

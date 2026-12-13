@@ -1,0 +1,21 @@
+resources:
+  pipelines:
+    bronze_to_silver:
+      name: "Bronze_to_Silver"
+      catalog: ${var.catalog}
+      schema: ${var.silver_schema}
+      serverless: true
+      photon: true
+      channel: CURRENT
+      continuous: false
+      libraries:
+        - notebook:
+            path: ../src/silver/01_silver_fact_itens.py
+        - notebook:
+            path: ../src/silver/02_silver_fact_sales.py
+        - notebook:
+            path: ../src/silver/03_silver_dim_users.py
+        - notebook:
+            path: ../src/silver/04_silver_dim_products.py
+      configuration:
+        CATALOG_NAME: ${var.catalog}

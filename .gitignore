@@ -1,1 +1,23 @@
+# Ambientes e segredos
+.env
+.env.*
+!.env.example
+.venv/
+
+# Python cache e artefatos de compilacao/build
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+
+# Databricks e backups locais
+.databricks/
+*.bak
+
+# IDE e agentes locais
+.vscode/
 .agents/
