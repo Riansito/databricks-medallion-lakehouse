@@ -8,6 +8,7 @@ CATALOG_NAME = os.getenv("CATALOG_NAME", "sales_api")
 
 
 def vw_sales_details(fact_sales, fact_items_sales, dim_users, dim_products):
+    """Consolida o Star Schema da Gold na visão analítica vw_sales_details."""
     return (
         fact_items_sales.join(
             fact_sales, fact_items_sales.id_sales == fact_sales.id, "inner"
@@ -41,14 +42,16 @@ def vw_sales_details(fact_sales, fact_items_sales, dim_users, dim_products):
 
 
 if __name__ == "__main__":
-    # 1. Carregar tabelas da Silver geradas pelo DLT
-    fact_sales = spark.read.table(f"{CATALOG_NAME}.silver.fact_sales")
-    fact_items_sales = spark.read.table(f"{CATALOG_NAME}.silver.fact_itens")
-    dim_users = spark.read.table(f"{CATALOG_NAME}.silver.dim_users")
-    dim_products = spark.read.table(f"{CATALOG_NAME}.silver.dim_products")
+    # 1. Carregar tabelas Fato e Dimensão da camada Gold
+    fact_sales_df = spark.read.table(f"{CATALOG_NAME}.gold.fact_sales")
+    fact_items_df = spark.read.table(f"{CATALOG_NAME}.gold.fact_sales_items")
+    dim_users_df = spark.read.table(f"{CATALOG_NAME}.gold.dim_users")
+    dim_products_df = spark.read.table(f"{CATALOG_NAME}.gold.dim_products")
 
-    # 2. Executar e Salvar na Gold
-    df_gold = vw_sales_details(fact_sales, fact_items_sales, dim_users, dim_products)
+    # 2. Consolidar e salvar visão analítica na Gold
+    df_gold = vw_sales_details(
+        fact_sales_df, fact_items_df, dim_users_df, dim_products_df
+    )
 
     df_gold.write.format("delta").mode("overwrite").option(
         "overwriteSchema", "true"

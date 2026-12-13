@@ -63,21 +63,22 @@ Entre os principais objetivos estão:
                           ▼
               Databricks Workflows (Job)
                           │
-             ┌────────────┴────────────┐
-             ▼                         ▼
-   Delta Live Tables (DLT)      PySpark Processing
-             │                         │
-             ▼                         ▼
-   sales_api.silver           sales_api.silver
-    (fact_itens)          (fact_sales, dim_users...)
-             │                         │
-             └────────────┬────────────┘
+                          ▼
+               Delta Live Tables (DLT)
                           │
                           ▼
-              sales_api.gold (vw_sales_details)
+         sales_api.silver (Entidades Limpas)
+        (users, products, sales, sales_items)
                           │
                           ▼
-              Consumo Analítico (Dashboards & Genie Agents)
+               sales_api.gold (Star Schema)
+       (dim_users, dim_products, fact_sales, fact_sales_items)
+                          │
+                          ▼
+               sales_api.gold (vw_sales_details)
+                          │
+                          ▼
+               Consumo Analítico (Dashboards & Genie Agents)
 
 ```
 ## Ilustração da Arquitetura
@@ -133,13 +134,23 @@ databricks-sales-lakehouse/
     │   └── schemas.py (Modelos de Validação Pydantic)
     │
     ├── silver/
-    │   ├── 01_silver_fact_itens.py
-    │   ├── 02_silver_fact_sales.py
-    │   ├── 03_silver_dim_users.py
-    │   └── 04_silver_dim_products.py
+    │   ├── 01_silver_sales_items.py
+    │   ├── 02_silver_sales.py
+    │   ├── 03_silver_users.py
+    │   └── 04_silver_products.py
     │
     └── gold/
-        └── 01_gold_vw_sales_details.py
+        ├── 01_gold_dim_users.py
+        ├── 02_gold_dim_products.py
+        ├── 03_gold_fact_sales.py
+        ├── 04_gold_fact_sales_items.py
+        └── 05_gold_vw_sales_details.py
+
+├── resources/
+│   ├── api_to_lakehouse.job.yml
+│   └── bronze_to_silver.pipeline.yml
+
+├── databricks.yml (Databricks Asset Bundle)
 
 ├── tests/
 │   ├── conftest.py (Fixtures PySpark e Mocks)
@@ -170,24 +181,25 @@ Tabelas com os dados brutos exatamente como recebidos da API:
 
 ## Camada Silver (Trusted)
 
-Tabelas tratadas, deduplicadas e organizadas em modelo dimensional:
+Tabelas tratadas, padronizadas e tipadas por entidade de origem (via DLT):
 
-* **Fatos:**
-* `sales_api.silver.fact_sales`
-* `sales_api.silver.fact_itens`
-
-
-* **Dimensões:**
-* `sales_api.silver.dim_users`
-* `sales_api.silver.dim_products`
-
-
+* `sales_api.silver.users`
+* `sales_api.silver.products`
+* `sales_api.silver.sales`
+* `sales_api.silver.sales_items`
 
 ## Camada Gold (Refined)
 
-View analítica consolidada para consumo de negócios:
+Modelo dimensional (**Star Schema**) para ferramentas de BI e visão analítica consolidada (**OBT**) para consumo direto e IA:
 
-* `sales_api.gold.vw_sales_details`
+* **Dimensões:**
+  * `sales_api.gold.dim_users`
+  * `sales_api.gold.dim_products`
+* **Fatos:**
+  * `sales_api.gold.fact_sales`
+  * `sales_api.gold.fact_sales_items`
+* **Visão Consolidada (OBT):**
+  * `sales_api.gold.vw_sales_details`
 
 ---
 
@@ -203,25 +215,25 @@ Nenhuma transformação de regra de negócio é feita nesta etapa.
 
 ---
 
-## 2. Limpeza e Modelagem (Silver)
+## 2. Limpeza e Padronização (Silver)
 
 O processamento da camada Silver realiza:
 
-* desaninamento de arrays de produtos via função `explode()`
-* seleção e padronização dos atributos de clientes, produtos e vendas
+* desaninhamento de arrays de produtos via função `explode()`
+* seleção e padronização dos atributos de clientes, produtos e vendas por entidade
 * conversão e arredondamento de tipos numéricos (preço, descontos, métricas)
 * geração de chaves primárias/surrogadas com `monotonically_increasing_id()`
 * declaração e execução via PySpark e **Delta Live Tables (DLT)**
 
-O processamento da camada Silver é executado via **Delta Live Tables (DLT)** e PySpark para desaninhar arrays, aplicar regras de negócio, limpar schemas e construir as tabelas Fato e Dimensão.
+O processamento da camada Silver é executado via **Delta Live Tables (DLT)** e PySpark para desaninhar arrays, limpar schemas e disponibilizar as entidades padronizadas (`users`, `products`, `sales`, `sales_items`).
 
 <img width="1654" height="836" alt="Captura de tela 2026-08-20 122646" src="https://github.com/user-attachments/assets/343edde1-3416-40b5-bb12-dc4cbc034790" />
 
 ---
 
-## 3. Consolidação Analítica (Gold)
+## 3. Modelagem Dimensional e Consolidação Analítica (Gold)
 
-A camada Gold combina as tabelas fato e dimensão em uma única visão denormalizada otimizada para performance analítica.
+A camada Gold estrutura os dados da Silver em um **Star Schema** (`dim_users`, `dim_products`, `fact_sales`, `fact_sales_items`) e consolida uma visão denormalizada (`vw_sales_details`) otimizada para performance analítica e IA.
 
 A view `sales_api.gold.vw_sales_details` realiza o cruzamento de:
 
@@ -234,11 +246,12 @@ A view `sales_api.gold.vw_sales_details` realiza o cruzamento de:
 
 # ⚙ Orquestração com Databricks Workflows
 
-O pipeline completo é gerenciado por um Job no **Databricks Workflows** com 3 tarefas encadeadas e dependentes:
+O pipeline completo é gerenciado por um Job no **Databricks Workflows** (definido também via DABs em `resources/api_to_lakehouse.job.yml`):
 
-1. **Task 1 (Bronze Ingestion):** Executa o notebook de consumo da API em Python e grava os dados brutos Delta.
-2. **Task 2 (Silver DLT Pipeline):** Dispara a atualização declarativa do pipeline Delta Live Tables para atualização das tabelas Silver. *(Depende da Task 1)*
-3. **Task 3 (Gold Consolidation):** Executa o notebook PySpark para consolidar os joins e publicar a view Gold no Unity Catalog. *(Depende da Task 2)*
+1. **Bronze Ingestion (`api_to_bronze`):** Executa o notebook de consumo da API em Python e grava os dados brutos Delta.
+2. **Silver DLT Pipeline (`bronze_to_silver`):** Dispara a atualização declarativa do pipeline Delta Live Tables para atualização das entidades padronizadas na Silver. *(Depende da etapa 1)*
+3. **Gold Star Schema (`gold_dim_users`, `gold_dim_products`, `gold_fact_sales`, `gold_fact_sales_items`):** Constrói em paralelo as tabelas Fato e Dimensão no Unity Catalog. *(Depende da etapa 2)*
+4. **Gold OBT (`gold_vw_sales_details`):** Consolida os joins do Star Schema e publica a tabela analítica `vw_sales_details` no Unity Catalog. *(Depende das tabelas Gold)*
 
 <img width="1627" height="837" alt="Captura de tela 2026-08-20 122602" src="https://github.com/user-attachments/assets/b8c73b5a-7570-4185-95a2-1feb4c42f611" />
 

@@ -10,12 +10,12 @@ resources:
       continuous: false
       libraries:
         - notebook:
-            path: ../src/silver/01_silver_fact_itens.py
+            path: ../src/silver/01_silver_sales_items.py
         - notebook:
-            path: ../src/silver/02_silver_fact_sales.py
+            path: ../src/silver/02_silver_sales.py
         - notebook:
-            path: ../src/silver/03_silver_dim_users.py
+            path: ../src/silver/03_silver_users.py
         - notebook:
-            path: ../src/silver/04_silver_dim_products.py
+            path: ../src/silver/04_silver_products.py
       configuration:
         CATALOG_NAME: ${var.catalog}

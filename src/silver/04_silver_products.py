@@ -11,8 +11,9 @@ CATALOG_NAME = os.getenv("CATALOG_NAME", "sales_api")
 # DBTITLE 1,Cell 2
 
 
-@dlt.table(name="dim_products", comment="Tabela dimensão de produtos  - Camada Silver")
-def dim_products():
+@dlt.table(name="products", comment="Tabela padronizada de produtos - Camada Silver")
+def products():
+    """Aplica tipagem e padronização nos produtos da camada Bronze."""
     df = spark.read.table(f"{CATALOG_NAME}.bronze.products")
 
     return df.select(

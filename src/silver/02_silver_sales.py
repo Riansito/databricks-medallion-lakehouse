@@ -10,8 +10,9 @@ CATALOG_NAME = os.getenv("CATALOG_NAME", "sales_api")
 
 
 # DBTITLE 1,Cell 2
-@dlt.table(name="fact_sales", comment="Tabela fato de vendas - Camada Silver")
-def fact_sales():
+@dlt.table(name="sales", comment="Tabela padronizada de vendas - Camada Silver")
+def sales():
+    """Seleciona e padroniza os cabeçalhos de venda da camada Bronze."""
     df = spark.read.table(f"{CATALOG_NAME}.bronze.carts")
 
     return df.select(

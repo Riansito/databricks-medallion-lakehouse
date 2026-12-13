@@ -1,5 +1,5 @@
 import importlib
-from unittest.mock import patch
+from unittest.mock import PropertyMock, patch
 
 from pyspark.sql.types import (
     ArrayType,
@@ -9,16 +9,13 @@ from pyspark.sql.types import (
     StructType,
 )
 
-fact_itens = getattr(
-    importlib.import_module("silver.01_silver_fact_itens"), "fact_itens"
+sales_items = getattr(
+    importlib.import_module("silver.01_silver_sales_items"), "sales_items"
 )
-fact_sales = getattr(
-    importlib.import_module("silver.02_silver_fact_sales"), "fact_sales"
-)
+sales = getattr(importlib.import_module("silver.02_silver_sales"), "sales")
 
 
-def test_fact_sales(spark):
-    # Prepare dummy data for bronze carts
+def test_silver_sales(spark):
     data = [
         (1, 97, 2328.0, 1941.0, 5, 10),
     ]
@@ -32,13 +29,10 @@ def test_fact_sales(spark):
     ]
     mock_df = spark.createDataFrame(data, schema)
 
-    from unittest.mock import PropertyMock
-
     with patch("pyspark.sql.SparkSession.read", new_callable=PropertyMock) as mock_read:
         mock_read.return_value.table.return_value = mock_df
-        result_df = fact_sales()
+        result_df = sales()
 
-        # Verify schema mapping and aliases
         assert "id_client" in result_df.columns
         row = result_df.collect()[0]
         assert row["id"] == 1
@@ -46,7 +40,7 @@ def test_fact_sales(spark):
         assert row["total"] == 2328.0
 
 
-def test_fact_itens(spark):
+def test_silver_sales_items(spark):
     schema = StructType(
         [
             StructField("id", IntegerType(), True),
@@ -89,11 +83,9 @@ def test_fact_itens(spark):
 
     mock_df = spark.createDataFrame(data, schema)
 
-    from unittest.mock import PropertyMock
-
     with patch("pyspark.sql.SparkSession.read", new_callable=PropertyMock) as mock_read:
         mock_read.return_value.table.return_value = mock_df
-        result_df = fact_itens()
+        result_df = sales_items()
 
         assert "id_product" in result_df.columns
         row = result_df.collect()[0]

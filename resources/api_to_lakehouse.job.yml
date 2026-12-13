@@ -18,9 +18,40 @@ resources:
           pipeline_task:
             pipeline_id: ${resources.pipelines.bronze_to_silver.id}
 
-        - task_key: silver_to_gold
+        - task_key: gold_dim_users
           depends_on:
             - task_key: bronze_to_silver
           notebook_task:
-            notebook_path: ../src/gold/01_gold_vw_sales_details.py
+            notebook_path: ../src/gold/01_gold_dim_users.py
+            source: WORKSPACE
+
+        - task_key: gold_dim_products
+          depends_on:
+            - task_key: bronze_to_silver
+          notebook_task:
+            notebook_path: ../src/gold/02_gold_dim_products.py
+            source: WORKSPACE
+
+        - task_key: gold_fact_sales
+          depends_on:
+            - task_key: bronze_to_silver
+          notebook_task:
+            notebook_path: ../src/gold/03_gold_fact_sales.py
+            source: WORKSPACE
+
+        - task_key: gold_fact_sales_items
+          depends_on:
+            - task_key: bronze_to_silver
+          notebook_task:
+            notebook_path: ../src/gold/04_gold_fact_sales_items.py
+            source: WORKSPACE
+
+        - task_key: gold_vw_sales_details
+          depends_on:
+            - task_key: gold_dim_users
+            - task_key: gold_dim_products
+            - task_key: gold_fact_sales
+            - task_key: gold_fact_sales_items
+          notebook_task:
+            notebook_path: ../src/gold/05_gold_vw_sales_details.py
             source: WORKSPACE
